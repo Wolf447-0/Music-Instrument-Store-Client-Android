@@ -16,29 +16,31 @@
         android:padding="16dp">
 
         <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/user_avatar"
             android:layout_width="100dp"
             android:layout_height="100dp"
             android:layout_gravity="center"
             android:layout_marginTop="10dp"
             android:background="#D3D0D0"
+            android:src="@drawable/person"
             android:scaleType="centerCrop"
             app:shapeAppearanceOverlay="@style/RoundedCorners" />
 
         <TextView
+            android:id="@+id/user_name"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:gravity="center"
-            android:text="Имя пользователя"
             android:textSize="20sp"
             android:textStyle="bold" />
 
         <TextView
+            android:id="@+id/user_phone"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:gravity="center"
-            android:text="номер телефона"
             android:textColor="#949393"
             android:textSize="16sp"
             android:textStyle="bold" />
@@ -144,7 +146,7 @@
 
 
     <com.facebook.shimmer.ShimmerFrameLayout
-        android:id="@+id/shimmerLayout"
+        android:id="@+id/shimmerLayout_profile"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:visibility="visible"

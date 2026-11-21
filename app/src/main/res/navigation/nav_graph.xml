@@ -90,6 +90,36 @@
         android:id="@+id/navigation_profile"
         android:name="com.musicinstrumentstore.fragment.ProfileFragment">
 
+        <action
+            android:id="@+id/profile_to_edit_profile"
+            app:destination="@+id/edit_profile"
+            />
+
+        <action
+            android:id="@+id/profile_to_payment"
+            app:destination="@+id/payment"
+            />
+
+        <action
+            android:id="@+id/profile_to_settings"
+            app:destination="@+id/settings_profile"
+            />
+
+    </fragment>
+
+    <fragment
+        android:id="@+id/edit_profile"
+        android:name="com.musicinstrumentstore.fragment.profile_fragment.EditProfileFragment">
+    </fragment>
+
+    <fragment
+        android:id="@+id/payment"
+        android:name="com.musicinstrumentstore.fragment.profile_fragment.PaymentFragment">
+    </fragment>
+
+    <fragment
+        android:id="@+id/settings_profile"
+        android:name="com.musicinstrumentstore.fragment.profile_fragment.SettingsFragment">
     </fragment>
 
 </navigation>

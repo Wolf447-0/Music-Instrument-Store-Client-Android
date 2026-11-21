@@ -32,7 +32,7 @@ public class ProductCardFragment extends Fragment {
     private ImageView imageProduct;
     private TextView nameProduct;
     private TextView descriptionProduct;
-    private final String BASE_URL = "http://192.168.100.212:8080";
+    private final String BASE_URL = "http://192.168.1.6:8080/";
 
     @Override
     public void onCreate(Bundle savedInstanceState) {

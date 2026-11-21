@@ -2,16 +2,13 @@ package com.musicinstrumentstore.network_service;
 
 import android.content.Context;
 
-import androidx.constraintlayout.widget.ConstraintLayout;
-
 import com.musicinstrumentstore.network_service.api_interface.AuthApi;
 import com.musicinstrumentstore.network_service.api_interface.CatalogApi;
-import com.musicinstrumentstore.network_service.api_interface.OrderApi;
+import com.musicinstrumentstore.network_service.api_interface.ProfileApi;
 
 import java.io.IOException;
 import java.util.concurrent.TimeUnit;
 
-import okhttp3.Credentials;
 import okhttp3.Interceptor;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
@@ -22,7 +19,7 @@ import retrofit2.converter.gson.GsonConverterFactory;
 
 public class RetrofitClient {
     private static RetrofitClient mInstance;
-    private static final String BASE_URL = "http://192.168.100.212:8080/";
+    private static final String BASE_URL = "http://192.168.1.6:8080/";
     private Retrofit mRetrofit;
     private TokenManager tokenManager;
 
@@ -81,7 +78,7 @@ public class RetrofitClient {
         return mRetrofit.create(CatalogApi.class);
     }
 
-    public OrderApi getOrderApi(){
-        return mRetrofit.create(OrderApi.class);
+    public ProfileApi getProfileApi(){
+        return mRetrofit.create(ProfileApi.class);
     }
 }

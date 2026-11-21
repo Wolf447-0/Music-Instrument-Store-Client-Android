@@ -25,7 +25,7 @@ public class BasketAdapter extends RecyclerView.Adapter<BasketAdapter.ViewHolder
     private final BasketAdapter.OnBasketCardClickListener onBasketCardClickListener;
     private final LayoutInflater inflater;
     private final List<ProductCardResponseDto> basketCards;
-    private final String BASE_URL = "http://192.168.100.212:8080";
+    private final String BASE_URL = "http://192.168.1.6:8080";
 
     public BasketAdapter(Context context, List<ProductCardResponseDto> basketCards, BasketAdapter.OnBasketCardClickListener onBasketCardClickListener) {
         this.onBasketCardClickListener = onBasketCardClickListener;

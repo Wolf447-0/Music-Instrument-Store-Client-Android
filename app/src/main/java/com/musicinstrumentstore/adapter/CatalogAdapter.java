@@ -25,7 +25,7 @@ public class CatalogAdapter extends RecyclerView.Adapter<CatalogAdapter.ViewHold
     private final OnProductCardClickListener onProductCardClickListener;
     private final LayoutInflater inflater;
     private final List<CatalogProductsResponseDto> products;
-    private final String BASE_URL = "http://192.168.100.212:8080";
+    private final String BASE_URL = "http://192.168.1.6:8080";
 
     public CatalogAdapter(Context context, List<CatalogProductsResponseDto> products, OnProductCardClickListener onProductCardClickListener ) {
         this.onProductCardClickListener = onProductCardClickListener;
