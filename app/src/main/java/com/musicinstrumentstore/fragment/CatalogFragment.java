@@ -1,18 +1,18 @@
 package com.musicinstrumentstore.fragment;
 
 import android.os.Bundle;
-
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.fragment.app.Fragment;
-import androidx.navigation.Navigation;
-import androidx.recyclerview.widget.GridLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
-
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.appcompat.widget.SearchView;
+import androidx.fragment.app.Fragment;
+import androidx.navigation.Navigation;
+import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.facebook.shimmer.ShimmerFrameLayout;
 import com.musicinstrumentstore.R;
@@ -27,15 +27,16 @@ import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
-
 public class CatalogFragment extends Fragment {
 
     private RecyclerView catalogRecycler;
     private CatalogAdapter catalogAdapter;
     private List<CatalogProductsResponseDto> products;
     private ShimmerFrameLayout shimmerLayout;
+    private SearchView searchView;
 
     private int currentPage = 0;
+    private String currentSearchQuery = null;
     private String currentCategoryName = null;
     private final int PAGE_SIZE = 10;
     private boolean isLoading = false;
@@ -58,6 +59,28 @@ public class CatalogFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
         products = new ArrayList<>();
 
+        searchView = view.findViewById(R.id.searchView);
+        searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
+            @Override
+            public boolean onQueryTextSubmit(String query) {
+                if (query != null && !query.trim().isEmpty()) {
+                    currentSearchQuery = query.trim();
+                    loadFirstPage();
+                    searchView.clearFocus();
+                }
+                return true;
+            }
+
+            @Override
+            public boolean onQueryTextChange(String newText) {
+                if ((newText == null || newText.trim().isEmpty()) && currentSearchQuery != null) {
+                    currentSearchQuery = null;
+                    loadFirstPage();
+                }
+                return true;
+            }
+        });
+
         CatalogAdapter.OnProductCardClickListener onProductCardClickListener = new CatalogAdapter.OnProductCardClickListener() {
             @Override
             public void onProductCardClick(CatalogProductsResponseDto productCard, int position) {
@@ -68,28 +91,29 @@ public class CatalogFragment extends Fragment {
 
             @Override
             public void onAddToBasketProductCardClick(int productId) {
-               RetrofitClient.getInstance(getContext()).getCatalogApi().addToCart(productId)
-                       .enqueue(new Callback<Void>() {
-                           @Override
-                           public void onResponse(Call<Void> call, Response<Void> response) {
-                               if(response.isSuccessful()) {
-                                   Toast.makeText(getContext(), "Товар добавлен в корзину", Toast.LENGTH_SHORT).show();
-                               }
-                               else {
-                                   Toast.makeText(getContext(), "Что-то пошло не так", Toast.LENGTH_SHORT).show();
-                               }
-                           }
+                RetrofitClient.getInstance(getContext()).getCatalogApi().addToCart(productId)
+                        .enqueue(new Callback<Void>() {
+                            @Override
+                            public void onResponse(Call<Void> call, Response<Void> response) {
+                                if (getContext() == null) return;
+                                if (response.isSuccessful()) {
+                                    Toast.makeText(getContext(), "Товар добавлен в корзину", Toast.LENGTH_SHORT).show();
+                                } else {
+                                    Toast.makeText(getContext(), "Что-то пошло не так", Toast.LENGTH_SHORT).show();
+                                }
+                            }
 
-                           @Override
-                           public void onFailure(Call<Void> call, Throwable t) {
-                               Toast.makeText(getContext(), "Ошибка сети", Toast.LENGTH_SHORT).show();
-                           }
-                       });
+                            @Override
+                            public void onFailure(Call<Void> call, Throwable t) {
+                                if (getContext() != null) {
+                                    Toast.makeText(getContext(), "Ошибка сети", Toast.LENGTH_SHORT).show();
+                                }
+                            }
+                        });
             }
-
         };
 
-        catalogAdapter = new CatalogAdapter(getContext(), products,onProductCardClickListener);
+        catalogAdapter = new CatalogAdapter(getContext(), products, onProductCardClickListener);
         shimmerLayout = view.findViewById(R.id.shimmerLayout);
 
         catalogRecycler = view.findViewById(R.id.catalog_recycler);
@@ -116,142 +140,104 @@ public class CatalogFragment extends Fragment {
                 }
             }
         });
+
         if (getArguments() != null && getArguments().containsKey("CategoryName")) {
             currentCategoryName = getArguments().getString("CategoryName");
         } else {
             currentCategoryName = null;
         }
+
         loadFirstPage();
     }
 
-
     private void loadFirstPage() {
         isLoading = true;
+        currentPage = 0;
+        isLastPage = false;
 
-        if(currentCategoryName == null) {
-            RetrofitClient.getInstance(getContext()).getCatalogApi()
-                    .getAllProduct(0, PAGE_SIZE).enqueue(new Callback<List<CatalogProductsResponseDto>>() {
-                        @Override
-                        public void onResponse(Call<List<CatalogProductsResponseDto>> call, Response<List<CatalogProductsResponseDto>> response) {
-                            isLoading = false;
+        getCatalogCall(0).enqueue(new Callback<List<CatalogProductsResponseDto>>() {
+            @Override
+            public void onResponse(Call<List<CatalogProductsResponseDto>> call,
+                                   Response<List<CatalogProductsResponseDto>> response) {
+                isLoading = false;
 
-                            if (shimmerLayout != null) {
-                                shimmerLayout.stopShimmer();
-                                shimmerLayout.setVisibility(View.GONE);
-                            }
+                if (shimmerLayout != null) {
+                    shimmerLayout.stopShimmer();
+                    shimmerLayout.setVisibility(View.GONE);
+                }
 
-                            if (response.isSuccessful() && response.body() != null) {
-                                catalogRecycler.setVisibility(View.VISIBLE);
-                                catalogAdapter.updateDate(response.body());
+                if (response.isSuccessful() && response.body() != null) {
+                    catalogRecycler.setVisibility(View.VISIBLE);
+                    catalogAdapter.updateDate(response.body());
+                    catalogRecycler.scrollToPosition(0);
 
-                                if (response.body().size() < PAGE_SIZE) {
-                                    isLastPage = true;
-                                }
-                            }
-                        }
+                    if (response.body().size() < PAGE_SIZE) {
+                        isLastPage = true;
+                    }
+                } else if (getContext() != null) {
+                    Toast.makeText(getContext(), "Ошибка загрузки: " + response.code(), Toast.LENGTH_SHORT).show();
+                }
+            }
 
-                        @Override
-                        public void onFailure(Call<List<CatalogProductsResponseDto>> call, Throwable t) {
-                            if (shimmerLayout != null) {
-                                shimmerLayout.stopShimmer();
-                                shimmerLayout.setVisibility(View.GONE);
-                            }
-                            Toast.makeText(getContext(), "Ошибка сети", Toast.LENGTH_SHORT).show();
-                        }
-                    });
-        }
-        else {
-            RetrofitClient.getInstance(getContext()).getCatalogApi()
-                    .getAllFromCategory(currentCategoryName,0, PAGE_SIZE).enqueue(new Callback<List<CatalogProductsResponseDto>>() {
-                        @Override
-                        public void onResponse(Call<List<CatalogProductsResponseDto>> call, Response<List<CatalogProductsResponseDto>> response) {
-                            isLoading = false;
+            @Override
+            public void onFailure(Call<List<CatalogProductsResponseDto>> call, Throwable t) {
+                isLoading = false;
 
-                            if (shimmerLayout != null) {
-                                shimmerLayout.stopShimmer();
-                                shimmerLayout.setVisibility(View.GONE);
-                            }
-
-                            if (response.isSuccessful() && response.body() != null) {
-                                catalogRecycler.setVisibility(View.VISIBLE);
-                                catalogAdapter.updateDate(response.body());
-
-                                if (response.body().size() < PAGE_SIZE) {
-                                    isLastPage = true;
-                                }
-                            }
-                        }
-
-                        @Override
-                        public void onFailure(Call<List<CatalogProductsResponseDto>> call, Throwable t) {
-                            if (shimmerLayout != null) {
-                                shimmerLayout.stopShimmer();
-                                shimmerLayout.setVisibility(View.GONE);
-                            }
-                            Toast.makeText(getContext(), "Ошибка сети", Toast.LENGTH_SHORT).show();
-                        }
-                    });
-        }
+                if (shimmerLayout != null) {
+                    shimmerLayout.stopShimmer();
+                    shimmerLayout.setVisibility(View.GONE);
+                }
+                if (getContext() != null) {
+                    Toast.makeText(getContext(), "Ошибка сети", Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
     }
 
     private void loadNextPage() {
         isLoading = true;
 
-        if(currentCategoryName == null) {
-            RetrofitClient.getInstance(getContext()).getCatalogApi()
-                    .getAllProduct(currentPage, PAGE_SIZE).enqueue(new Callback<List<CatalogProductsResponseDto>>() {
-                        @Override
-                        public void onResponse(Call<List<CatalogProductsResponseDto>> call, Response<List<CatalogProductsResponseDto>> response) {
-                            isLoading = false;
-                            if (response.isSuccessful() && response.body() != null) {
-                                List<CatalogProductsResponseDto> newItems = response.body();
-                                if (!newItems.isEmpty()) {
-                                    catalogAdapter.addItems(newItems);
-                                }
-                                if (newItems.size() < PAGE_SIZE) {
-                                    isLastPage = true;
-                                }
-                            }
-                        }
+        getCatalogCall(currentPage).enqueue(new Callback<List<CatalogProductsResponseDto>>() {
+            @Override
+            public void onResponse(Call<List<CatalogProductsResponseDto>> call,
+                                   Response<List<CatalogProductsResponseDto>> response) {
+                isLoading = false;
 
-                        @Override
-                        public void onFailure(Call<List<CatalogProductsResponseDto>> call, Throwable t) {
-                            if (shimmerLayout != null) {
-                                shimmerLayout.stopShimmer();
-                                shimmerLayout.setVisibility(View.GONE);
-                            }
-                            Toast.makeText(getContext(), "Ошибка сети", Toast.LENGTH_SHORT).show();
-                        }
-                    });
+                if (response.isSuccessful() && response.body() != null) {
+                    List<CatalogProductsResponseDto> newItems = response.body();
+                    if (!newItems.isEmpty()) {
+                        catalogAdapter.addItems(newItems);
+                    }
+                    if (newItems.size() < PAGE_SIZE) {
+                        isLastPage = true;
+                    }
+                } else {
+                    currentPage--;
+                }
+            }
+
+            @Override
+            public void onFailure(Call<List<CatalogProductsResponseDto>> call, Throwable t) {
+                isLoading = false;
+                currentPage--;
+                if (getContext() != null) {
+                    Toast.makeText(getContext(), "Ошибка сети", Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
+    }
+
+    private Call<List<CatalogProductsResponseDto>> getCatalogCall(int page) {
+        if (currentSearchQuery != null && !currentSearchQuery.isEmpty()) {
+            return RetrofitClient.getInstance(getContext()).getCatalogApi()
+                    .searchByName(currentSearchQuery, page, PAGE_SIZE);
+        } else if (currentCategoryName != null) {
+            return RetrofitClient.getInstance(getContext()).getCatalogApi()
+                    .getAllFromCategory(currentCategoryName, page, PAGE_SIZE);
+        } else {
+            return RetrofitClient.getInstance(getContext()).getCatalogApi()
+                    .getAllProduct(page, PAGE_SIZE);
         }
-        else {
-            RetrofitClient.getInstance(getContext()).getCatalogApi()
-                    .getAllFromCategory(currentCategoryName,currentPage, PAGE_SIZE).enqueue(new Callback<List<CatalogProductsResponseDto>>() {
-                        @Override
-                        public void onResponse(Call<List<CatalogProductsResponseDto>> call, Response<List<CatalogProductsResponseDto>> response) {
-                            isLoading = false;
-                            if (response.isSuccessful() && response.body() != null) {
-                                List<CatalogProductsResponseDto> newItems = response.body();
-                                if (!newItems.isEmpty()) {
-                                    catalogAdapter.addItems(newItems);
-                                }
-                                if (newItems.size() < PAGE_SIZE) {
-                                    isLastPage = true;
-                                }
-                            }
-                        }
-
-                        @Override
-                        public void onFailure(Call<List<CatalogProductsResponseDto>> call, Throwable t) {
-                            if (shimmerLayout != null) {
-                                shimmerLayout.stopShimmer();
-                                shimmerLayout.setVisibility(View.GONE);
-                            }
-                            Toast.makeText(getContext(), "Ошибка сети", Toast.LENGTH_SHORT).show();
-                        }
-                    });
-        }
-
     }
 
     @Override

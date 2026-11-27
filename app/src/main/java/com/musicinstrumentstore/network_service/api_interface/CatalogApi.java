@@ -28,6 +28,12 @@ public interface CatalogApi {
     @GET("/catalog/product/{id}")
     Call<ProductCardResponseDto> getProduct(@Path("id") int id);
 
+    @GET("/catalog/search")
+    Call<List<CatalogProductsResponseDto>> searchByName(
+            @Query("name") String name,
+            @Query("page") int page,
+            @Query("size") int size);
+
     @POST("/cart/add/{id}")
     Call<Void> addToCart(@Path("id") int id);
 
