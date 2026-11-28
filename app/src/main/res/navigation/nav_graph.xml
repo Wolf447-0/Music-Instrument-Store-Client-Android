@@ -62,7 +62,15 @@
     <fragment
         android:id="@+id/product_card"
         android:name="com.musicinstrumentstore.fragment.ProductCardFragment">
+        <action
+            android:id="@+id/product_card_to_payment"
+            app:destination="@+id/payment"
+            />
 
+        <action
+            android:id="@+id/product_card_to_basket"
+            app:destination="@id/navigation_basket"
+            />
     </fragment>
 
     <fragment
@@ -82,6 +90,10 @@
         <action
             android:id="@+id/basket_to_product_card"
             app:destination="@+id/product_card"
+            />
+        <action
+            android:id="@+id/basket_to_payment"
+            app:destination="@+id/payment"
             />
 
     </fragment>

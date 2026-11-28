@@ -49,8 +49,8 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="2"
-            android:padding="8dp"
-            android:textSize="14sp"
+            android:layout_margin="5dp"
+            android:textSize="18sp"
             android:textStyle="bold" />
 
         <TextView
@@ -59,8 +59,8 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="2"
-            android:padding="8dp"
-            android:textSize="14sp"
+            android:layout_margin="5dp"
+            android:textSize="18sp"
             android:textStyle="bold" />
 
 
@@ -68,7 +68,7 @@
             android:id="@+id/tvProductPrice"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="#57D75C"
+            android:background="@drawable/price_text_gradient"
             android:paddingStart="8dp"
             android:paddingEnd="8dp"
             android:paddingBottom="8dp"

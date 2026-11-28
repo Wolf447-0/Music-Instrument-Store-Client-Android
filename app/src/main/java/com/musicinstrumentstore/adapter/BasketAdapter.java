@@ -18,8 +18,12 @@ import com.musicinstrumentstore.network_service.dto.response.ProductCardResponse
 import java.util.List;
 
 public class BasketAdapter extends RecyclerView.Adapter<BasketAdapter.ViewHolder> {
-    public interface OnBasketCardClickListener{
+    public interface OnBasketCardClickListener {
         void onBasketCardClick(ProductCardResponseDto basketCard, int position);
+
+        void onRemoveProductFromBasket(int productId,int position);
+
+        void onProcessTheProduct();
     }
 
     private final BasketAdapter.OnBasketCardClickListener onBasketCardClickListener;
@@ -36,7 +40,7 @@ public class BasketAdapter extends RecyclerView.Adapter<BasketAdapter.ViewHolder
     @NonNull
     @Override
     public BasketAdapter.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        return new BasketAdapter.ViewHolder(inflater.inflate(R.layout.basket_product_card,parent,false));
+        return new BasketAdapter.ViewHolder(inflater.inflate(R.layout.basket_product_card, parent, false));
     }
 
     @Override
@@ -48,7 +52,7 @@ public class BasketAdapter extends RecyclerView.Adapter<BasketAdapter.ViewHolder
                 .error(R.drawable.image_error)
                 .into(holder.productImg);
         holder.productName.setText(basketCard.getName());
-        holder.productPrice.setText(basketCard.getPrice());
+        holder.productPrice.setText(basketCard.getPrice() + " BYN");
         holder.productDescription.setText(basketCard.getDescription());
 
         holder.itemView.setOnClickListener(new View.OnClickListener() {
@@ -57,6 +61,26 @@ public class BasketAdapter extends RecyclerView.Adapter<BasketAdapter.ViewHolder
                 int pos = holder.getAdapterPosition();
                 if (pos != RecyclerView.NO_POSITION) {
                     onBasketCardClickListener.onBasketCardClick(basketCards.get(pos), pos);
+                }
+            }
+        });
+
+        holder.arrangeBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                int pos = holder.getAdapterPosition();
+                if (pos != RecyclerView.NO_POSITION) {
+                    onBasketCardClickListener.onProcessTheProduct();
+                }
+            }
+        });
+
+        holder.deleteBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                int pos = holder.getAdapterPosition();
+                if (pos != RecyclerView.NO_POSITION) {
+                    onBasketCardClickListener.onRemoveProductFromBasket(basketCards.get(pos).getId(),pos);
                 }
             }
         });
@@ -80,14 +104,15 @@ public class BasketAdapter extends RecyclerView.Adapter<BasketAdapter.ViewHolder
         notifyItemRangeChanged(position, this.basketCards.size());
     }
 
-    public static class ViewHolder extends RecyclerView.ViewHolder{
+    public static class ViewHolder extends RecyclerView.ViewHolder {
         private ImageView productImg;
         private TextView productName, productDescription, productPrice;
-        private Button deleteBtn,arrangeBtn;
-        ViewHolder(View view){
+        private Button deleteBtn, arrangeBtn;
+
+        ViewHolder(View view) {
             super(view);
             productImg = view.findViewById(R.id.productImage);
-            productName = view.findViewById(R.id.tvProductPrice);
+            productName = view.findViewById(R.id.tvProductName);
             productDescription = view.findViewById(R.id.tvProductDescription);
             productPrice = view.findViewById(R.id.tvProductPrice);
             deleteBtn = view.findViewById(R.id.delete_from_basket);

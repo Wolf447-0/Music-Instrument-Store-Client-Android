@@ -75,13 +75,13 @@
                 android:layout_marginLeft="8dp"
                 android:layout_gravity="left"/>
 
-            <EditText
+            <TextView
                 android:id="@+id/userName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:textStyle="bold"
                 android:textSize="16sp"
-                android:hint="имя пользователя"
+                android:textColor="#B1A8A8"
                 android:layout_marginLeft="8dp"
                 android:layout_marginRight="8dp"
                 />
@@ -215,12 +215,15 @@
     </androidx.cardview.widget.CardView>
 
 
-    <Button
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/save"
         android:layout_margin="10dp"
         android:layout_width="140dp"
         android:layout_height="50dp"
         android:textSize="18sp"
+        android:background="@drawable/price_btn_gradient"
         android:text="Сохранить"
+        android:textColor="@color/white"
         android:layout_gravity="center"
         />
 

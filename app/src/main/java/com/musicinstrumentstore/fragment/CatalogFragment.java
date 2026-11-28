@@ -1,6 +1,8 @@
 package com.musicinstrumentstore.fragment;
 
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -12,11 +14,13 @@ import androidx.appcompat.widget.SearchView;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.facebook.shimmer.ShimmerFrameLayout;
 import com.musicinstrumentstore.R;
 import com.musicinstrumentstore.adapter.CatalogAdapter;
+import com.musicinstrumentstore.adapter.HintAdapter;
 import com.musicinstrumentstore.network_service.RetrofitClient;
 import com.musicinstrumentstore.network_service.dto.response.CatalogProductsResponseDto;
 
@@ -30,18 +34,21 @@ import retrofit2.Response;
 public class CatalogFragment extends Fragment {
 
     private RecyclerView catalogRecycler;
+    private RecyclerView hintRecycler;
     private CatalogAdapter catalogAdapter;
     private List<CatalogProductsResponseDto> products;
     private ShimmerFrameLayout shimmerLayout;
     private SearchView searchView;
-
-    private int currentPage = 0;
     private String currentSearchQuery = null;
     private String currentCategoryName = null;
+    private int currentPage = 0;
     private final int PAGE_SIZE = 10;
     private boolean isLoading = false;
     private boolean isLastPage = false;
     private GridLayoutManager gridLayoutManager;
+    private HintAdapter hintAdapter;
+    private final Handler hintHandler = new Handler(Looper.getMainLooper());
+    private Runnable hintRunnable;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -59,10 +66,21 @@ public class CatalogFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
         products = new ArrayList<>();
 
+        hintRecycler = view.findViewById(R.id.searchHintsRecycler);
+        hintRecycler.setLayoutManager(new LinearLayoutManager(getContext()));
+        hintAdapter = new HintAdapter(getContext(),new ArrayList<>(),name -> {
+            cancelHintTimer();
+            hintRecycler.setVisibility(View.GONE);
+            searchView.setQuery(name, true);
+        });
+        hintRecycler.setAdapter(hintAdapter);
         searchView = view.findViewById(R.id.searchView);
+
         searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
             @Override
             public boolean onQueryTextSubmit(String query) {
+                cancelHintTimer();
+                hintRecycler.setVisibility(View.GONE);
                 if (query != null && !query.trim().isEmpty()) {
                     currentSearchQuery = query.trim();
                     loadFirstPage();
@@ -70,15 +88,31 @@ public class CatalogFragment extends Fragment {
                 }
                 return true;
             }
-
             @Override
             public boolean onQueryTextChange(String newText) {
-                if ((newText == null || newText.trim().isEmpty()) && currentSearchQuery != null) {
-                    currentSearchQuery = null;
-                    loadFirstPage();
+                cancelHintTimer();
+
+                if (newText == null || newText.trim().isEmpty()) {
+                    hintRecycler.setVisibility(View.GONE);
+                    if (currentSearchQuery != null) {
+                        currentSearchQuery = null;
+                        loadFirstPage();
+                    }
+                } else {
+                    hintRunnable = () -> loadHints(newText.trim());
+                    hintHandler.postDelayed(hintRunnable, 400);
                 }
                 return true;
             }
+        });
+
+        searchView.setOnQueryTextFocusChangeListener((v, hasFocus) -> {
+            if(hasFocus){
+                if(hintAdapter.getItemCount() > 0){
+                    hintRecycler.setVisibility(View.VISIBLE);
+                }
+            }
+            else hintRecycler.setVisibility(View.GONE);
         });
 
         CatalogAdapter.OnProductCardClickListener onProductCardClickListener = new CatalogAdapter.OnProductCardClickListener() {
@@ -227,6 +261,29 @@ public class CatalogFragment extends Fragment {
         });
     }
 
+    private void loadHints(String query) {
+        RetrofitClient.getInstance(getContext()).getCatalogApi()
+                .getHints(query)
+                .enqueue(new Callback<List<String>>() {
+                    @Override
+                    public void onResponse(Call<List<String>> call, Response<List<String>> response) {
+                        if (getContext() == null || !searchView.hasFocus()) return;
+
+                        if (response.isSuccessful() && response.body() != null && !response.body().isEmpty()) {
+                            hintAdapter.updateHints(response.body());
+                            hintRecycler.setVisibility(View.VISIBLE);
+                        } else {
+                            hintRecycler.setVisibility(View.GONE);
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(Call<List<String>> call, Throwable t) {
+                        hintRecycler.setVisibility(View.GONE);
+                    }
+                });
+    }
+
     private Call<List<CatalogProductsResponseDto>> getCatalogCall(int page) {
         if (currentSearchQuery != null && !currentSearchQuery.isEmpty()) {
             return RetrofitClient.getInstance(getContext()).getCatalogApi()
@@ -237,6 +294,12 @@ public class CatalogFragment extends Fragment {
         } else {
             return RetrofitClient.getInstance(getContext()).getCatalogApi()
                     .getAllProduct(page, PAGE_SIZE);
+        }
+    }
+
+    private void cancelHintTimer() {
+        if (hintRunnable != null) {
+            hintHandler.removeCallbacks(hintRunnable);
         }
     }
 
@@ -254,5 +317,11 @@ public class CatalogFragment extends Fragment {
             shimmerLayout.stopShimmer();
         }
         super.onPause();
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        cancelHintTimer();
     }
 }

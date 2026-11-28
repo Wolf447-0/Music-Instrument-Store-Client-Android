@@ -22,7 +22,7 @@
         android:layout_height="wrap_content"
         android:layout_gravity="center_horizontal"
         android:layout_margin="8dp"
-        android:text="Карта"
+        android:text="Привязать карту"
         android:textSize="20sp"/>
 
         <EditText
@@ -55,16 +55,20 @@
 
         </TableLayout>
 
-        <View
+        <ImageView
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1" />
+            android:layout_height="20dp"
+            android:layout_margin="12dp"
+            android:src="@drawable/visa_and_master_card"
+            android:layout_weight="1"/>
 
-        <Button
+        <androidx.appcompat.widget.AppCompatButton
             android:layout_width="150dp"
             android:layout_height="50dp"
             android:text="Привязать"
             android:textSize="16sp"
+            android:textColor="@color/white"
+            android:background="@drawable/price_btn_gradient"
             android:layout_margin="8dp"
             android:layout_gravity="center_horizontal"/>
 

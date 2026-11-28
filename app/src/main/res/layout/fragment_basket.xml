@@ -10,11 +10,12 @@
         android:id="@+id/toolbar_basket"
         android:layout_width="0dp"
         android:layout_height="?attr/actionBarSize"
-        android:background="?attr/colorPrimary"
+        android:background="@drawable/toolbar_gradient"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:title="Корзина" />
+        app:title="Корзина"
+        app:titleTextColor="@color/white"/>
 
 
     <androidx.recyclerview.widget.RecyclerView
@@ -71,5 +72,18 @@
         </LinearLayout>
 
     </com.facebook.shimmer.ShimmerFrameLayout>
+
+    <TextView
+        android:id="@+id/notFound"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        android:text="Ничего не найдено"
+        android:visibility="gone"
+        android:textSize="20sp"
+        android:textColor="#908989"
+        android:gravity="center"
+        />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

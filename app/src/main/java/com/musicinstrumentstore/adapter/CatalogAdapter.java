@@ -17,17 +17,18 @@ import com.musicinstrumentstore.network_service.dto.response.CatalogProductsResp
 import java.util.List;
 
 public class CatalogAdapter extends RecyclerView.Adapter<CatalogAdapter.ViewHolder> {
-   public interface OnProductCardClickListener{
+    public interface OnProductCardClickListener {
         void onProductCardClick(CatalogProductsResponseDto productCard, int position);
-       void onAddToBasketProductCardClick(int productId);
+        void onAddToBasketProductCardClick(int productId);
 
     }
+
     private final OnProductCardClickListener onProductCardClickListener;
     private final LayoutInflater inflater;
     private final List<CatalogProductsResponseDto> products;
     private final String BASE_URL = "http://192.168.1.6:8080";
 
-    public CatalogAdapter(Context context, List<CatalogProductsResponseDto> products, OnProductCardClickListener onProductCardClickListener ) {
+    public CatalogAdapter(Context context, List<CatalogProductsResponseDto> products, OnProductCardClickListener onProductCardClickListener) {
         this.onProductCardClickListener = onProductCardClickListener;
         this.products = products;
         this.inflater = LayoutInflater.from(context);
@@ -49,7 +50,7 @@ public class CatalogAdapter extends RecyclerView.Adapter<CatalogAdapter.ViewHold
                 .into(holder.imageView);
         holder.productName.setText(productCard.getProductName());
         holder.productCategory.setText(productCard.getProductCategory());
-        holder.productPrice.setText(productCard.getProductPrice());
+        holder.productPrice.setText(productCard.getProductPrice() + " BYN");
 
         holder.itemView.setOnClickListener(new View.OnClickListener() {
             @Override

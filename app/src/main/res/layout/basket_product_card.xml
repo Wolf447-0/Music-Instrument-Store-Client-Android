@@ -82,17 +82,29 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:layout_margin="4dp"
+                    android:minWidth="0dp"
+                    android:paddingHorizontal="8dp"
+                    android:maxLines="1"
                     android:text="Удалить"
-                    android:layout_margin="4dp"/>
+                    android:textSize="12sp"
+                    android:textColor="#FFFFFF"
+                    android:backgroundTint="#F44336" />
 
                 <Button
                     android:id="@+id/buy_from_basket"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:layout_margin="4dp"
+                    android:minWidth="0dp"
+                    android:paddingHorizontal="8dp"
+                    android:maxLines="1"
                     android:text="Оформить"
-                    android:textSize="11sp"
-                    android:layout_margin="4dp"/>
+                    android:textSize="12sp"
+                    android:textColor="#FFFFFF"
+                    android:backgroundTint="#7A38FD" />
+
             </LinearLayout>
 
         </LinearLayout>

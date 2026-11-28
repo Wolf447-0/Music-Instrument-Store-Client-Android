@@ -5,6 +5,7 @@ import android.os.Bundle;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.RecyclerView;
 
 import android.os.Handler;
@@ -12,6 +13,7 @@ import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import com.facebook.shimmer.ShimmerFrameLayout;
@@ -32,6 +34,7 @@ public class BasketFragment extends Fragment {
     private ShimmerFrameLayout shimmerLayout;
     private RecyclerView basketRecycler;
     private BasketAdapter basketAdapter;
+    private TextView notFound;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -48,7 +51,7 @@ public class BasketFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         shimmerLayout = view.findViewById(R.id.shimmerLayout_basket);
         basketRecycler = view.findViewById(R.id.basket_recycler);
-        basketRecycler.setAdapter(basketAdapter);
+        notFound = view.findViewById(R.id.notFound);
 
         basketRecycler.setLayoutManager(new androidx.recyclerview.widget.LinearLayoutManager(getContext()));
         List<ProductCardResponseDto> initialList = new ArrayList<>();
@@ -59,6 +62,39 @@ public class BasketFragment extends Fragment {
                 Bundle id = new Bundle();
                 id.putInt("Product_id", basketCard.getId());
                 androidx.navigation.Navigation.findNavController(view).navigate(R.id.basket_to_product_card, id);
+            }
+
+            @Override
+            public void onRemoveProductFromBasket(int productId, int pos) {
+                RetrofitClient.getInstance(getContext()).getCatalogApi()
+                        .removeCard(productId).enqueue(new Callback<Void>() {
+                            @Override
+                            public void onResponse(Call<Void> call, Response<Void> response) {
+                                if (getContext() == null) return;
+                                if (response.isSuccessful()) {
+                                    basketAdapter.removeItem(pos);
+                                    Toast.makeText(getContext(), "Товар удален из корзину", Toast.LENGTH_SHORT).show();
+                                }
+                                if(basketAdapter.getItemCount() == 0) {
+                                    notFound.setVisibility(View.VISIBLE);
+                                }
+                                else {
+                                    Toast.makeText(getContext(), "Что-то пошло не так", Toast.LENGTH_SHORT).show();
+                                }
+                            }
+
+                            @Override
+                            public void onFailure(Call<Void> call, Throwable t) {
+                                if (getContext() != null) {
+                                    Toast.makeText(getContext(), "Ошибка сети", Toast.LENGTH_SHORT).show();
+                                }
+                            }
+                        });
+            }
+
+            @Override
+            public void onProcessTheProduct() {
+                Navigation.findNavController(view).navigate(R.id.basket_to_payment);
             }
         };
 
@@ -74,9 +110,14 @@ public class BasketFragment extends Fragment {
                             shimmerLayout.setVisibility(View.GONE);
                         }
                         if (response.isSuccessful() && response.body() != null) {
+                            notFound.setVisibility(View.GONE);
                             basketRecycler.setVisibility(View.VISIBLE);
                             basketAdapter.updateData(response.body());
                         }
+                        if(basketAdapter.getItemCount() == 0) {
+                            notFound.setVisibility(View.VISIBLE);
+                        }
+
                     }
 
                     @Override
