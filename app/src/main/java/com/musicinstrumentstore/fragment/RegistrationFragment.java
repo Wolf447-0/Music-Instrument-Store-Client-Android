@@ -4,6 +4,7 @@ import android.os.Bundle;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.widget.AppCompatButton;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.Navigation;
 
@@ -29,7 +30,7 @@ import retrofit2.Response;
 public class RegistrationFragment extends Fragment {
 
     private TextInputEditText username, email, password, address, flat, phone;
-    private Button regBtn;
+    private AppCompatButton regBtn;
     private ProgressBar progressBar;
 
     @Override

@@ -132,6 +132,11 @@
     <fragment
         android:id="@+id/settings_profile"
         android:name="com.musicinstrumentstore.fragment.profile_fragment.SettingsFragment">
+
+        <action
+            android:id="@+id/settings_to_authorization"
+            app:destination="@+id/auth"
+            />
     </fragment>
 
 </navigation>

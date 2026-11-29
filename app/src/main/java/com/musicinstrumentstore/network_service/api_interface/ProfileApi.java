@@ -19,4 +19,10 @@ public interface ProfileApi {
 
     @POST("/profile/save")
     public Call<Void> saveNewProfile(@Body ProfileFullInfoRequestDto profileFullInfoResponseDto);
+
+    @POST("/logout")
+    public Call<Void> logOut();
+
+    @POST("/profile/remove")
+    public Call<Void> removeProfile();
 }

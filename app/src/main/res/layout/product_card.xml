@@ -33,7 +33,7 @@
                 app:cornerRadius="8dp"
                 android:alpha="0.7"
                 app:icon="@drawable/basket"
-                app:iconGravity="textStart"
+                app:iconGravity="textEnd"
                 app:iconSize="32dp"
                 app:iconTint="@null"
                 app:layout_constraintBottom_toBottomOf="parent"

@@ -74,10 +74,11 @@ public class BasketFragment extends Fragment {
                                 if (response.isSuccessful()) {
                                     basketAdapter.removeItem(pos);
                                     Toast.makeText(getContext(), "Товар удален из корзину", Toast.LENGTH_SHORT).show();
+                                    if(basketAdapter.getItemCount() == 0) {
+                                        notFound.setVisibility(View.VISIBLE);
+                                    }
                                 }
-                                if(basketAdapter.getItemCount() == 0) {
-                                    notFound.setVisibility(View.VISIBLE);
-                                }
+
                                 else {
                                     Toast.makeText(getContext(), "Что-то пошло не так", Toast.LENGTH_SHORT).show();
                                 }

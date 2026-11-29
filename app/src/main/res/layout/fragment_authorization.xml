@@ -8,7 +8,6 @@
     android:padding="24dp"
     tools:context=".fragment.AuthorizationFragment">
 
-    <!-- 1. Логотип (сверху, по центру) -->
     <ImageView
         android:id="@+id/logo"
         android:layout_width="150dp"
@@ -21,7 +20,6 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- 2. Заголовок (сразу под логотипом) -->
     <TextView
         android:id="@+id/authoriz"
         android:layout_width="wrap_content"
@@ -35,7 +33,6 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/logo" />
 
-    <!-- 3. Кнопка "Регистрация" (второстепенная, контурная) -->
     <Button
         android:id="@+id/reg_btn"
         style="@style/Widget.Material3.Button.OutlinedButton"
@@ -49,16 +46,16 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
 
-    <!-- 4. Кнопка "Войти" (основная, залитая, прижата к низу) -->
-    <Button
+    <androidx.appcompat.widget.AppCompatButton
         android:id="@+id/log_in_btn"
-        style="@style/Widget.Material3.Button"
         android:layout_width="0dp"
         android:layout_height="56dp"
         android:layout_marginBottom="32dp"
         android:text="Войти"
+        android:textColor="@color/white"
         android:textAllCaps="false"
         android:textSize="16sp"
+        android:background="@drawable/price_btn_gradient"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />

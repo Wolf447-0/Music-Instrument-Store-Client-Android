@@ -4,6 +4,7 @@ import android.os.Bundle;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.widget.AppCompatButton;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.Navigation;
 
@@ -29,7 +30,7 @@ import retrofit2.Response;
 public class LogInFragment extends Fragment {
 
     private TextInputEditText username, password;
-    private Button logBtn;
+    private AppCompatButton logBtn;
     private ProgressBar progressBar;
 
     @Override
