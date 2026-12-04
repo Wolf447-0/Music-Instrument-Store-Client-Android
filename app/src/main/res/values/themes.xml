@@ -1,8 +1,12 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
+    <!-- Светлая тема приложения -->
     <style name="Base.Theme.MusicInstrumentStore" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+        <item name="colorPrimary">#7A38FD</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorSurface">#FFFFFF</item>
+        <item name="colorOnSurface">#1C1B1F</item>
+        <item name="colorSurfaceContainer">#F3EDF7</item>
+        <item name="android:windowBackground">#FFFFFF</item>
     </style>
 
     <style name="Theme.MusicInstrumentStore" parent="Base.Theme.MusicInstrumentStore" />
@@ -11,5 +15,4 @@
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">50dp</item>
     </style>
-
 </resources>

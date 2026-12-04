@@ -69,7 +69,7 @@
                 android:textSize="14sp"
                 android:text="Описание товара"
                 android:textStyle="bold"
-                android:maxLines="2"
+                android:maxLines="1"
                 android:ellipsize="end" />
 
             <LinearLayout

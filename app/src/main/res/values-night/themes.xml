@@ -1,7 +1,13 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
+    <!-- Тёмная тема приложения -->
     <style name="Base.Theme.MusicInstrumentStore" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your dark theme here. -->
-        <!-- <item name="colorPrimary">@color/my_dark_primary</item> -->
+        <item name="colorPrimary">#9A67FF</item>
+        <item name="colorOnPrimary">#1A0B3B</item>
+        <item name="colorSurface">#141318</item>
+        <item name="colorOnSurface">#E6E1E5</item>
+        <item name="colorSurfaceContainer">#211F26</item>
+        <item name="android:windowBackground">#141318</item>
     </style>
+
+    <style name="Theme.MusicInstrumentStore" parent="Base.Theme.MusicInstrumentStore" />
 </resources>
