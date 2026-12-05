@@ -15,69 +15,88 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_margin="8dp"
-            app:cardCornerRadius="16dp">
+            app:cardCornerRadius="5dp">
 
             <ImageView
                 android:id="@+id/image_product_card"
                 android:layout_width="match_parent"
-                android:layout_height="250dp"
+                android:layout_height="300dp"
                 android:scaleType="fitXY"
                 android:visibility="gone" />
 
         </com.google.android.material.card.MaterialCardView>
 
-        <com.google.android.material.card.MaterialCardView
+        <!--        <com.google.android.material.card.MaterialCardView-->
+        <!--            android:layout_width="match_parent"-->
+        <!--            android:layout_height="wrap_content"-->
+        <!--            android:layout_margin="5dp"-->
+        <!--            app:cardCornerRadius="16dp">-->
+
+        <TextView
+            android:id="@+id/product_name"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_margin="5dp"
-            app:cardCornerRadius="16dp">
+            android:gravity="left"
+            android:padding="5dp"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
 
-            <TextView
-                android:id="@+id/product_name"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:padding="5dp"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                android:visibility="gone" />
-
-        </com.google.android.material.card.MaterialCardView>
+        <!--        </com.google.android.material.card.MaterialCardView>-->
 
         <com.google.android.material.card.MaterialCardView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_margin="5dp"
-            app:cardBackgroundColor="#57D75C"
+            app:cardBackgroundColor="#AD9CAF"
             app:cardCornerRadius="16dp">
 
             <TextView
-                android:id="@+id/productPrice"
+                android:id="@+id/productCategory"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textStyle="bold"
-                android:textSize="18sp"
                 android:layout_margin="5dp"
-                android:visibility="gone"
-                />
-        </com.google.android.material.card.MaterialCardView>
-
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_margin="5dp"
-            app:cardCornerRadius="16dp">
-
-            <TextView
-                android:id="@+id/description_product"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_margin="10dp"
+                android:textColor="@color/white"
                 android:textSize="18sp"
                 android:textStyle="bold"
                 android:visibility="gone" />
 
         </com.google.android.material.card.MaterialCardView>
+
+        <!--        <com.google.android.material.card.MaterialCardView-->
+        <!--            android:layout_width="wrap_content"-->
+        <!--            android:layout_height="wrap_content"-->
+        <!--            android:layout_margin="5dp"-->
+        <!--            app:cardBackgroundColor="#57D75C"-->
+        <!--            app:cardCornerRadius="16dp">-->
+
+        <TextView
+            android:id="@+id/productPrice"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_margin="5dp"
+            android:textColor="#9C27B0"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+        <!--        </com.google.android.material.card.MaterialCardView>-->
+
+        <!--        <com.google.android.material.card.MaterialCardView-->
+        <!--            android:layout_width="match_parent"-->
+        <!--            android:layout_height="wrap_content"-->
+        <!--            android:layout_margin="5dp"-->
+        <!--            app:cardCornerRadius="16dp">-->
+
+        <TextView
+            android:id="@+id/description_product"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_margin="10dp"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
+        <!--        </com.google.android.material.card.MaterialCardView>-->
 
     </LinearLayout>
 
@@ -109,8 +128,8 @@
         android:layout_marginLeft="8dp"
         android:layout_marginBottom="25dp"
         android:backgroundTint="#FF5722"
-        app:cornerRadius="15dp"
         android:text="Купить сейчас"
+        app:cornerRadius="15dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintLeft_toLeftOf="parent" />
 
@@ -119,9 +138,9 @@
         android:layout_width="190dp"
         android:layout_height="60dp"
         android:layout_marginRight="8dp"
-        app:cornerRadius="15dp"
         android:layout_marginBottom="25dp"
         android:text="Добавить в корзину"
+        app:cornerRadius="15dp"
 
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintRight_toRightOf="parent" />

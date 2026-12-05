@@ -33,7 +33,7 @@ public class ProductCardFragment extends Fragment {
 
     private ShimmerFrameLayout shimmerLayout;
     private ImageView imageProduct;
-    private TextView nameProduct, descriptionProduct, priceProduct;
+    private TextView nameProduct, descriptionProduct, priceProduct, categoryProduct;
     private Button payBtn, addToBasketBtn;
     private final String BASE_URL = "http://192.168.1.6:8080";
 
@@ -65,6 +65,7 @@ public class ProductCardFragment extends Fragment {
                     nameProduct.setVisibility(View.VISIBLE);
                     descriptionProduct.setVisibility(View.VISIBLE);
                     priceProduct.setVisibility(View.VISIBLE);
+                    categoryProduct.setVisibility(View.VISIBLE);
                     String FullUrl = BASE_URL + response.body().getImageUrl();
                     Glide.with(getContext())
                             .load(FullUrl)
@@ -73,6 +74,7 @@ public class ProductCardFragment extends Fragment {
                     nameProduct.setText(response.body().getName());
                     descriptionProduct.setText(response.body().getDescription());
                     priceProduct.setText(response.body().getPrice() + " BYN");
+                    categoryProduct.setText(response.body().getCategoryName());
                 }
             }
 
@@ -123,6 +125,7 @@ public class ProductCardFragment extends Fragment {
     }
 
     private void initialize(View view){
+        categoryProduct = view.findViewById(R.id.productCategory);
         shimmerLayout = view.findViewById(R.id.shimmerLayout_card);
         imageProduct = view.findViewById(R.id.image_product_card);
         nameProduct = view.findViewById(R.id.product_name);
