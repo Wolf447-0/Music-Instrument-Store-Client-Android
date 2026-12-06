@@ -48,7 +48,9 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_margin="5dp"
-            app:cardBackgroundColor="#AD9CAF"
+            app:strokeColor="#363537"
+            app:strokeWidth="1dp"
+            app:cardBackgroundColor="#B9AEBA"
             app:cardCornerRadius="16dp">
 
             <TextView
@@ -56,7 +58,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_margin="5dp"
-                android:textColor="@color/white"
+                android:textColor="#423A3A"
                 android:textSize="18sp"
                 android:textStyle="bold"
                 android:visibility="gone" />
