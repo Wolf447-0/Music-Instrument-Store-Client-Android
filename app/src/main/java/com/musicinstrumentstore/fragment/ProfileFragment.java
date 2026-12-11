@@ -53,31 +53,23 @@ public class ProfileFragment extends Fragment {
         userPhone = view.findViewById(R.id.user_phone);
 
         RetrofitClient.getInstance(getContext()).getProfileApi()
-                .getProfile().enqueue(new Callback<ProfileMinInfoResponseDto>() {
+                .getProfile().enqueue(new ApiCallback<ProfileMinInfoResponseDto>(this) {
                     @Override
-                    public void onResponse(Call<ProfileMinInfoResponseDto> call, Response<ProfileMinInfoResponseDto> response) {
-
-                        if (shimmerLayout != null) {
-                            shimmerLayout.stopShimmer();
-                            shimmerLayout.setVisibility(View.GONE);
-                        }
-                        if(response.isSuccessful() && response.body() != null){
-                            linearLayout.setVisibility(View.VISIBLE);
-                            userName.setText(response.body().getUserName());
-                            userPhone.setText(response.body().getphoneNumber());
-                        }
-                        else {
-                            Toast.makeText(getContext(), "Что-то пошло не так...", Toast.LENGTH_SHORT).show();
-                        }
+                    protected void onSuccess(ProfileMinInfoResponseDto body) {
+                        linearLayout.setVisibility(View.VISIBLE);
+                        userName.setText(body.getUserName());
+                        userPhone.setText(body.getphoneNumber());
                     }
-
                     @Override
-                    public void onFailure(Call<ProfileMinInfoResponseDto> call, Throwable t) {
+                    protected void onError(int code) {
+                        toast("Что-то пошло не так...");
+                    }
+                    @Override
+                    protected void onFinish() {
                         if (shimmerLayout != null) {
                             shimmerLayout.stopShimmer();
                             shimmerLayout.setVisibility(View.GONE);
                         }
-                        Toast.makeText(getContext(), "Ошибка сети", Toast.LENGTH_SHORT).show();
                     }
                 });
 

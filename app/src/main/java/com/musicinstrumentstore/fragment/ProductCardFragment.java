@@ -35,7 +35,7 @@ public class ProductCardFragment extends Fragment {
     private ImageView imageProduct;
     private TextView nameProduct, descriptionProduct, priceProduct, categoryProduct;
     private Button payBtn, addToBasketBtn;
-    private final String BASE_URL = "http://192.168.1.6:8080";
+    private final String BASE_URL = "http://192.168.1.13:8080";
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -53,40 +53,30 @@ public class ProductCardFragment extends Fragment {
         initialize(view);
         int id = getArguments().getInt("Product_id");
 
-        RetrofitClient.getInstance(getContext()).getCatalogApi().getProduct(id).enqueue(new Callback<ProductCardResponseDto>() {
-            @Override
-            public void onResponse(Call<ProductCardResponseDto> call, Response<ProductCardResponseDto> response) {
-                if (shimmerLayout != null) {
-                    shimmerLayout.stopShimmer();
-                    shimmerLayout.setVisibility(View.GONE);
-                }
-                if (response.isSuccessful() && response.body() != null){
-                    imageProduct.setVisibility(View.VISIBLE);
-                    nameProduct.setVisibility(View.VISIBLE);
-                    descriptionProduct.setVisibility(View.VISIBLE);
-                    priceProduct.setVisibility(View.VISIBLE);
-                    categoryProduct.setVisibility(View.VISIBLE);
-                    String FullUrl = BASE_URL + response.body().getImageUrl();
-                    Glide.with(getContext())
-                            .load(FullUrl)
-                            .error(R.drawable.image_error)
-                            .into(imageProduct);
-                    nameProduct.setText(response.body().getName());
-                    descriptionProduct.setText(response.body().getDescription());
-                    priceProduct.setText(response.body().getPrice() + " BYN");
-                    categoryProduct.setText(response.body().getCategoryName());
-                }
-            }
+        RetrofitClient.getInstance(getContext()).getCatalogApi()
+                .getProduct(id).enqueue(new ApiCallback<ProductCardResponseDto>(this) {
+                    @Override
+                    protected void onSuccess(ProductCardResponseDto body) {
+                        makeVisible(view);
+                        String FullUrl = BASE_URL + body.getImageUrl();
+                        Glide.with(getContext())
+                                .load(FullUrl)
+                                .error(R.drawable.image_error)
+                                .into(imageProduct);
+                        nameProduct.setText(body.getName());
+                        descriptionProduct.setText(body.getDescription());
+                        priceProduct.setText(body.getPrice() + " BYN");
+                        categoryProduct.setText(body.getCategoryName());
+                    }
 
-            @Override
-            public void onFailure(Call<ProductCardResponseDto> call, Throwable t) {
-                if (shimmerLayout != null) {
-                    shimmerLayout.stopShimmer();
-                    shimmerLayout.setVisibility(View.GONE);
-                }
-                Toast.makeText(getContext(), "Ошибка сети", Toast.LENGTH_SHORT).show();
-            }
-        });
+                    @Override
+                    protected void onFinish() {
+                        if (shimmerLayout != null) {
+                            shimmerLayout.stopShimmer();
+                            shimmerLayout.setVisibility(View.GONE);
+                        }
+                    }
+                });
 
         payBtn.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -99,32 +89,29 @@ public class ProductCardFragment extends Fragment {
             @Override
             public void onClick(View v) {
                 RetrofitClient.getInstance(getContext()).getCatalogApi().addToCart(id)
-                        .enqueue(new Callback<Void>() {
+                        .enqueue(new ApiCallback<Void>(ProductCardFragment.this) {
                             @Override
-                            public void onResponse(Call<Void> call, Response<Void> response) {
-                                if (getContext() == null) return;
-                                if (response.isSuccessful()) {
-                                    Toast.makeText(getContext(), "Товар добавлен в корзину", Toast.LENGTH_SHORT).show();
-                                    Navigation.findNavController(view).popBackStack();
-                                    BottomNavigationView bottomNav = requireActivity().findViewById(R.id.bottom_navigation); // подставь свой ID из activity_main.xml
-                                    bottomNav.setSelectedItemId(R.id.navigation_basket);
-                                } else {
-                                    Toast.makeText(getContext(), "Что-то пошло не так", Toast.LENGTH_SHORT).show();
-                                }
+                            protected void onSuccess(Void body) {
+                                toast("Товар добавлен в корзину");
+                                Navigation.findNavController(view).popBackStack();
+                                BottomNavigationView bottomNav = requireActivity().findViewById(R.id.bottom_navigation); // подставь свой ID из activity_main.xml
+                                bottomNav.setSelectedItemId(R.id.navigation_basket);
+                            }
+                            @Override
+                            protected boolean isEmptyBodyAllowed() {
+                                return true;
+                            }
+                            @Override
+                            protected void onError(int code) {
+                                toast("Что-то пошло не так");
                             }
 
-                            @Override
-                            public void onFailure(Call<Void> call, Throwable t) {
-                                if (getContext() != null) {
-                                    Toast.makeText(getContext(), "Ошибка сети", Toast.LENGTH_SHORT).show();
-                                }
-                            }
                         });
             }
         });
     }
 
-    private void initialize(View view){
+    private void initialize(View view) {
         categoryProduct = view.findViewById(R.id.productCategory);
         shimmerLayout = view.findViewById(R.id.shimmerLayout_card);
         imageProduct = view.findViewById(R.id.image_product_card);
@@ -133,6 +120,14 @@ public class ProductCardFragment extends Fragment {
         descriptionProduct = view.findViewById(R.id.description_product);
         payBtn = view.findViewById(R.id.buy_now_btn);
         addToBasketBtn = view.findViewById(R.id.add_to_basket_btn);
+    }
+
+    private void makeVisible(View view) {
+        imageProduct.setVisibility(View.VISIBLE);
+        nameProduct.setVisibility(View.VISIBLE);
+        descriptionProduct.setVisibility(View.VISIBLE);
+        priceProduct.setVisibility(View.VISIBLE);
+        categoryProduct.setVisibility(View.VISIBLE);
     }
 
     @Override

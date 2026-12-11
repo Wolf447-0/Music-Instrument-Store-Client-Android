@@ -21,6 +21,7 @@ import android.widget.Toast;
 import com.google.android.material.card.MaterialCardView;
 import com.musicinstrumentstore.R;
 import com.musicinstrumentstore.ThemeManager;
+import com.musicinstrumentstore.fragment.ApiCallback;
 import com.musicinstrumentstore.network_service.RetrofitClient;
 import com.musicinstrumentstore.network_service.TokenManager;
 
@@ -73,19 +74,16 @@ public class SettingsFragment extends Fragment {
             @Override
             public void onClick(View v) {
                 RetrofitClient.getInstance(getContext()).getProfileApi()
-                        .logOut().enqueue(new Callback<Void>() {
+                        .logOut().enqueue(new ApiCallback<Void>(SettingsFragment.this) {
                             @Override
-                            public void onResponse(Call<Void> call, Response<Void> response) {
-                                if (response.isSuccessful()) {
-                                    Toast.makeText(getContext(), "Вы вышли из аккаунта", Toast.LENGTH_SHORT).show();
-                                    TokenManager.getInstance(getContext()).clearTokens();
-                                    Navigation.findNavController(view).navigate(R.id.settings_to_authorization);
-                                }
+                            protected void onSuccess(Void body) {
+                                toast("Вы вышли из аккаунта");
+                                TokenManager.getInstance(getContext()).clearTokens();
+                                Navigation.findNavController(view).navigate(R.id.settings_to_authorization);
                             }
-
                             @Override
-                            public void onFailure(Call<Void> call, Throwable t) {
-                                Toast.makeText(getContext(), "Ошибка сети", Toast.LENGTH_SHORT).show();
+                            protected boolean isEmptyBodyAllowed() {
+                                return true;
                             }
                         });
             }
@@ -102,24 +100,19 @@ public class SettingsFragment extends Fragment {
     private void removeAccount(View view) {
 
         RetrofitClient.getInstance(getContext()).getProfileApi()
-                .removeProfile().enqueue(new Callback<Void>() {
+                .removeProfile().enqueue(new ApiCallback<Void>(SettingsFragment.this) {
                     @Override
-                    public void onResponse(Call<Void> call, Response<Void> response) {
-
-                        if (response.isSuccessful()) {
-                            Toast.makeText(getContext(), "Вы удалили аккаунт", Toast.LENGTH_SHORT).show();
-                            TokenManager.getInstance(getContext()).clearTokens();
-                            Navigation.findNavController(view).navigate(R.id.settings_to_authorization);
-                        }
+                    protected void onSuccess(Void body) {
+                        toast("Вы удалили аккаунт");
+                        TokenManager.getInstance(getContext()).clearTokens();
+                        Navigation.findNavController(view).navigate(R.id.settings_to_authorization);
                     }
-
                     @Override
-                    public void onFailure(Call<Void> call, Throwable t) {
-                        Toast.makeText(getContext(), "Ошибка сети", Toast.LENGTH_SHORT).show();
+                    protected boolean isEmptyBodyAllowed() {
+                        return true;
                     }
                 });
     }
-
 
     private void selectTheme(int mode) {
         if (getContext() == null) return;

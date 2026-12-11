@@ -44,10 +44,10 @@ public class CategoryFragment extends Fragment {
             public void onCategoryCardClick(CategoryCard categoryCard, int position) {
                 Bundle categoryName = new Bundle();
                 categoryName.putString("CategoryName", categoryCard.getCategory_name());
-                Navigation.findNavController(view).navigate(R.id.category_to_catalog,categoryName);
+                Navigation.findNavController(view).navigate(R.id.category_to_catalog, categoryName);
             }
         };
-        categoryAdapter = new CategoryAdapter(getContext(),getAllCategory(),onCategoryCardClickListener);
+        categoryAdapter = new CategoryAdapter(getContext(), getAllCategory(), onCategoryCardClickListener);
         recyclerView = view.findViewById(R.id.category_recycler);
         GridLayoutManager gridLayoutManager = new GridLayoutManager(getContext(), 2);
         recyclerView.setLayoutManager(gridLayoutManager);
@@ -55,9 +55,9 @@ public class CategoryFragment extends Fragment {
 
     }
 
-    public List<CategoryCard> getAllCategory(){
+    public List<CategoryCard> getAllCategory() {
         return new ArrayList<CategoryCard>(Arrays.asList(
-                new CategoryCard(R.drawable.stringed,"Струнные"),
+                new CategoryCard(R.drawable.stringed, "Струнные"),
                 new CategoryCard(R.drawable.keyboards, "Клавишные"),
                 new CategoryCard(R.drawable.percussion, "Ударные"),
                 new CategoryCard(R.drawable.wind_instruments, "Духовые"),

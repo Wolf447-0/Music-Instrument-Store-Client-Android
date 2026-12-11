@@ -68,7 +68,7 @@ public class CatalogFragment extends Fragment {
 
         hintRecycler = view.findViewById(R.id.searchHintsRecycler);
         hintRecycler.setLayoutManager(new LinearLayoutManager(getContext()));
-        hintAdapter = new HintAdapter(getContext(),new ArrayList<>(),name -> {
+        hintAdapter = new HintAdapter(getContext(), new ArrayList<>(), name -> {
             cancelHintTimer();
             hintRecycler.setVisibility(View.GONE);
             searchView.setQuery(name, true);
@@ -88,6 +88,7 @@ public class CatalogFragment extends Fragment {
                 }
                 return true;
             }
+
             @Override
             public boolean onQueryTextChange(String newText) {
                 cancelHintTimer();
@@ -107,12 +108,11 @@ public class CatalogFragment extends Fragment {
         });
 
         searchView.setOnQueryTextFocusChangeListener((v, hasFocus) -> {
-            if(hasFocus){
-                if(hintAdapter.getItemCount() > 0){
+            if (hasFocus) {
+                if (hintAdapter.getItemCount() > 0) {
                     hintRecycler.setVisibility(View.VISIBLE);
                 }
-            }
-            else hintRecycler.setVisibility(View.GONE);
+            } else hintRecycler.setVisibility(View.GONE);
         });
 
         CatalogAdapter.OnProductCardClickListener onProductCardClickListener = new CatalogAdapter.OnProductCardClickListener() {
@@ -126,22 +126,14 @@ public class CatalogFragment extends Fragment {
             @Override
             public void onAddToBasketProductCardClick(int productId) {
                 RetrofitClient.getInstance(getContext()).getCatalogApi().addToCart(productId)
-                        .enqueue(new Callback<Void>() {
+                        .enqueue(new ApiCallback<Void>(CatalogFragment.this) {
                             @Override
-                            public void onResponse(Call<Void> call, Response<Void> response) {
-                                if (getContext() == null) return;
-                                if (response.isSuccessful()) {
-                                    Toast.makeText(getContext(), "Товар добавлен в корзину", Toast.LENGTH_SHORT).show();
-                                } else {
-                                    Toast.makeText(getContext(), "Что-то пошло не так", Toast.LENGTH_SHORT).show();
-                                }
+                            protected void onSuccess(Void body) {
+                                toast("Товар добавлен в корзину");
                             }
-
                             @Override
-                            public void onFailure(Call<Void> call, Throwable t) {
-                                if (getContext() != null) {
-                                    Toast.makeText(getContext(), "Ошибка сети", Toast.LENGTH_SHORT).show();
-                                }
+                            protected boolean isEmptyBodyAllowed() {
+                                return true;
                             }
                         });
             }
@@ -189,40 +181,26 @@ public class CatalogFragment extends Fragment {
         currentPage = 0;
         isLastPage = false;
 
-        getCatalogCall(0).enqueue(new Callback<List<CatalogProductsResponseDto>>() {
+        getCatalogCall(0).enqueue(new ApiCallback<List<CatalogProductsResponseDto>>(CatalogFragment.this) {
             @Override
-            public void onResponse(Call<List<CatalogProductsResponseDto>> call,
-                                   Response<List<CatalogProductsResponseDto>> response) {
-                isLoading = false;
-
-                if (shimmerLayout != null) {
-                    shimmerLayout.stopShimmer();
-                    shimmerLayout.setVisibility(View.GONE);
-                }
-
-                if (response.isSuccessful() && response.body() != null) {
-                    catalogRecycler.setVisibility(View.VISIBLE);
-                    catalogAdapter.updateDate(response.body());
-                    catalogRecycler.scrollToPosition(0);
-
-                    if (response.body().size() < PAGE_SIZE) {
-                        isLastPage = true;
-                    }
-                } else if (getContext() != null) {
-                    Toast.makeText(getContext(), "Ошибка загрузки: " + response.code(), Toast.LENGTH_SHORT).show();
+            protected void onSuccess(List<CatalogProductsResponseDto> body) {
+                catalogRecycler.setVisibility(View.VISIBLE);
+                catalogAdapter.updateDate(body);
+                catalogRecycler.scrollToPosition(0);
+                if (body.size() < PAGE_SIZE) {
+                    isLastPage = true;
                 }
             }
-
             @Override
-            public void onFailure(Call<List<CatalogProductsResponseDto>> call, Throwable t) {
+            protected void onError(int code) {
+                toast("Ошибка загрузки: " + code);
+            }
+            @Override
+            protected void onFinish() {
                 isLoading = false;
-
                 if (shimmerLayout != null) {
                     shimmerLayout.stopShimmer();
                     shimmerLayout.setVisibility(View.GONE);
-                }
-                if (getContext() != null) {
-                    Toast.makeText(getContext(), "Ошибка сети", Toast.LENGTH_SHORT).show();
                 }
             }
         });
@@ -231,55 +209,57 @@ public class CatalogFragment extends Fragment {
     private void loadNextPage() {
         isLoading = true;
 
-        getCatalogCall(currentPage).enqueue(new Callback<List<CatalogProductsResponseDto>>() {
+        getCatalogCall(currentPage).enqueue(new ApiCallback<List<CatalogProductsResponseDto>>(CatalogFragment.this) {
             @Override
-            public void onResponse(Call<List<CatalogProductsResponseDto>> call,
-                                   Response<List<CatalogProductsResponseDto>> response) {
-                isLoading = false;
-
-                if (response.isSuccessful() && response.body() != null) {
-                    List<CatalogProductsResponseDto> newItems = response.body();
-                    if (!newItems.isEmpty()) {
-                        catalogAdapter.addItems(newItems);
-                    }
-                    if (newItems.size() < PAGE_SIZE) {
-                        isLastPage = true;
-                    }
-                } else {
-                    currentPage--;
+            protected void onSuccess(List<CatalogProductsResponseDto> body) {
+                List<CatalogProductsResponseDto> newItems = body;
+                if (!newItems.isEmpty()) {
+                    catalogAdapter.addItems(newItems);
+                }
+                if (newItems.size() < PAGE_SIZE) {
+                    isLastPage = true;
                 }
             }
-
             @Override
-            public void onFailure(Call<List<CatalogProductsResponseDto>> call, Throwable t) {
-                isLoading = false;
+            protected void onError(int code) {
                 currentPage--;
-                if (getContext() != null) {
-                    Toast.makeText(getContext(), "Ошибка сети", Toast.LENGTH_SHORT).show();
-                }
+                toast("Ошибка загрузки: " + code);
+            }
+            @Override
+            protected void onNetworkError() {
+                currentPage--;
+                super.onNetworkError();
+            }
+            @Override
+            protected void onFinish() {
+                isLoading = false;
             }
         });
     }
 
     private void loadHints(String query) {
         RetrofitClient.getInstance(getContext()).getCatalogApi()
-                .getHints(query)
-                .enqueue(new Callback<List<String>>() {
+                .getHints(query).enqueue(new ApiCallback<List<String>>(CatalogFragment.this) {
                     @Override
-                    public void onResponse(Call<List<String>> call, Response<List<String>> response) {
-                        if (getContext() == null || !searchView.hasFocus()) return;
+                    protected void onSuccess(List<String> body) {
+                        if (searchView != null && !searchView.hasFocus()) return;
 
-                        if (response.isSuccessful() && response.body() != null && !response.body().isEmpty()) {
-                            hintAdapter.updateHints(response.body());
-                            hintRecycler.setVisibility(View.VISIBLE);
-                        } else {
+                        if (body == null || body.isEmpty()) {
                             hintRecycler.setVisibility(View.GONE);
+                            return;
                         }
+                        hintAdapter.updateHints(body);
+                        hintRecycler.setVisibility(View.VISIBLE);
                     }
-
                     @Override
-                    public void onFailure(Call<List<String>> call, Throwable t) {
+                    protected void onError(int code) {
                         hintRecycler.setVisibility(View.GONE);
+                        toast("Ошибка загрузки: " + code);
+                    }
+                    @Override
+                    protected void onNetworkError() {
+                        hintRecycler.setVisibility(View.GONE);
+                        super.onNetworkError();
                     }
                 });
     }

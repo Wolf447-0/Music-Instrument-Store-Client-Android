@@ -67,28 +67,18 @@ public class BasketFragment extends Fragment {
             @Override
             public void onRemoveProductFromBasket(int productId, int pos) {
                 RetrofitClient.getInstance(getContext()).getCatalogApi()
-                        .removeCard(productId).enqueue(new Callback<Void>() {
+                        .removeCard(productId).enqueue(new ApiCallback<Void>(BasketFragment.this) {
                             @Override
-                            public void onResponse(Call<Void> call, Response<Void> response) {
-                                if (getContext() == null) return;
-                                if (response.isSuccessful()) {
-                                    basketAdapter.removeItem(pos);
-                                    Toast.makeText(getContext(), "Товар удален из корзину", Toast.LENGTH_SHORT).show();
-                                    if(basketAdapter.getItemCount() == 0) {
-                                        notFound.setVisibility(View.VISIBLE);
-                                    }
-                                }
-
-                                else {
-                                    Toast.makeText(getContext(), "Что-то пошло не так", Toast.LENGTH_SHORT).show();
+                            protected void onSuccess(Void body) {
+                                basketAdapter.removeItem(pos);
+                                toast("Товар удален из корзину");
+                                if (basketAdapter.getItemCount() == 0) {
+                                    notFound.setVisibility(View.VISIBLE);
                                 }
                             }
-
                             @Override
-                            public void onFailure(Call<Void> call, Throwable t) {
-                                if (getContext() != null) {
-                                    Toast.makeText(getContext(), "Ошибка сети", Toast.LENGTH_SHORT).show();
-                                }
+                            protected boolean isEmptyBodyAllowed() {
+                                return true;
                             }
                         });
             }
@@ -103,35 +93,25 @@ public class BasketFragment extends Fragment {
         basketRecycler.setAdapter(basketAdapter);
 
         RetrofitClient.getInstance(getContext()).getCatalogApi().getAllBasketProduct()
-                .enqueue(new Callback<List<ProductCardResponseDto>>() {
+                .enqueue(new ApiCallback<List<ProductCardResponseDto>>(BasketFragment.this) {
                     @Override
-                    public void onResponse(Call<List<ProductCardResponseDto>> call, Response<List<ProductCardResponseDto>> response) {
-                        if (shimmerLayout != null) {
-                            shimmerLayout.stopShimmer();
-                            shimmerLayout.setVisibility(View.GONE);
-                        }
-                        if (response.isSuccessful() && response.body() != null) {
-                            notFound.setVisibility(View.GONE);
-                            basketRecycler.setVisibility(View.VISIBLE);
-                            basketAdapter.updateData(response.body());
-                        }
-                        if(basketAdapter.getItemCount() == 0) {
+                    protected void onSuccess(List<ProductCardResponseDto> body) {
+                        notFound.setVisibility(View.GONE);
+                        basketRecycler.setVisibility(View.VISIBLE);
+                        basketAdapter.updateData(body);
+                        if (basketAdapter.getItemCount() == 0) {
                             notFound.setVisibility(View.VISIBLE);
                         }
-
                     }
-
                     @Override
-                    public void onFailure(Call<List<ProductCardResponseDto>> call, Throwable t) {
+                    protected void onFinish() {
                         if (shimmerLayout != null) {
                             shimmerLayout.stopShimmer();
                             shimmerLayout.setVisibility(View.GONE);
                         }
-                        Toast.makeText(getContext(), "Ошибка сети", Toast.LENGTH_SHORT).show();
                     }
                 });
     }
-
 
     @Override
     public void onResume() {
@@ -148,6 +128,5 @@ public class BasketFragment extends Fragment {
         }
         super.onPause();
     }
-
 
 }

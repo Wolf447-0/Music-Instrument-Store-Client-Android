@@ -17,6 +17,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.musicinstrumentstore.R;
+import com.musicinstrumentstore.fragment.ApiCallback;
 import com.musicinstrumentstore.network_service.RetrofitClient;
 import com.musicinstrumentstore.network_service.dto.request.ProfileFullInfoRequestDto;
 import com.musicinstrumentstore.network_service.dto.response.ProfileFullInfoResponseDto;
@@ -48,25 +49,16 @@ public class EditProfileFragment extends Fragment {
         initialize(view);
 
         RetrofitClient.getInstance(getContext()).getProfileApi()
-                .getEditProfile().enqueue(new Callback<ProfileFullInfoResponseDto>() {
+                .getEditProfile().enqueue(new ApiCallback<ProfileFullInfoResponseDto>(EditProfileFragment.this) {
                     @Override
-                    public void onResponse(Call<ProfileFullInfoResponseDto> call, Response<ProfileFullInfoResponseDto> response) {
-                        if (response.isSuccessful() && response.body() != null) {
-                            linearLayout.setVisibility(View.VISIBLE);
-                            progressBar.setVisibility(View.GONE);
-                            userName.setText(response.body().getUserName());
-                            userAddress.setText(response.body().getAddress());
-                            userFlat.setText(response.body().getFlat());
-                            userPhone.setText(response.body().getPhone());
-                            userEmail.setText(response.body().getEmail());
-                        } else {
-                            Toast.makeText(getContext(), "Что-то пошло не так...", Toast.LENGTH_SHORT).show();
-                        }
-                    }
-
-                    @Override
-                    public void onFailure(Call<ProfileFullInfoResponseDto> call, Throwable t) {
-                        Toast.makeText(getContext(), "Ошибка сети", Toast.LENGTH_SHORT).show();
+                    protected void onSuccess(ProfileFullInfoResponseDto body) {
+                        linearLayout.setVisibility(View.VISIBLE);
+                        progressBar.setVisibility(View.GONE);
+                        userName.setText(body.getUserName());
+                        userAddress.setText(body.getAddress());
+                        userFlat.setText(body.getFlat());
+                        userPhone.setText(body.getPhone());
+                        userEmail.setText(body.getEmail());
                     }
                 });
 
@@ -74,18 +66,14 @@ public class EditProfileFragment extends Fragment {
             @Override
             public void onClick(View v) {
                 RetrofitClient.getInstance(getContext()).getProfileApi()
-                        .saveNewProfile(getNewInfo())
-                        .enqueue(new Callback<Void>() {
+                        .saveNewProfile(getNewInfo()).enqueue(new ApiCallback<Void>(EditProfileFragment.this) {
                             @Override
-                            public void onResponse(Call<Void> call, Response<Void> response) {
-                                if (response.isSuccessful()) {
-                                    Toast.makeText(getContext(), "Данные сохранены", Toast.LENGTH_SHORT).show();
-                                }
+                            protected void onSuccess(Void body) {
+                                toast("Данные сохранены");
                             }
-
                             @Override
-                            public void onFailure(Call<Void> call, Throwable t) {
-                                Toast.makeText(getContext(), "Ошибка сети", Toast.LENGTH_SHORT).show();
+                            protected boolean isEmptyBodyAllowed() {
+                                return true;
                             }
                         });
             }

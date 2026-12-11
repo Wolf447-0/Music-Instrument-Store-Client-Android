@@ -73,26 +73,22 @@ public class RegistrationFragment extends Fragment {
                 progressBar.setVisibility(View.VISIBLE);
                 RetrofitClient.getInstance(getContext()).getAuthApi()
                         .registerUser(new RegistrationRequestDto(newUserName,newEmail,newPassword,newAddress,newFlat,newPhone))
-                        .enqueue(new Callback<TokenResponseDto>() {
+                        .enqueue(new ApiCallback<TokenResponseDto>(RegistrationFragment.this) {
                             @Override
-                            public void onResponse(Call<TokenResponseDto> call, Response<TokenResponseDto> response) {
-                                progressBar.setVisibility(View.GONE);
-                                regBtn.setVisibility(View.VISIBLE);
-
-                                if(response.isSuccessful() && response.body() != null) {
-                                    tokenManager.saveTokens(response.body().getMyAccessToken(), response.body().getMyRefreshToken());
-                                    Navigation.findNavController(view).navigate(R.id.reg_to_catalog);
-                                }
-                                else {
-                                    Toast.makeText(getContext(), "Неверный логин или пароль", Toast.LENGTH_SHORT).show();
-                                }
+                            protected void onSuccess(TokenResponseDto body) {
+                                tokenManager.saveTokens(body.getMyAccessToken(), body.getMyRefreshToken());
+                                Navigation.findNavController(view).navigate(R.id.reg_to_catalog);
                             }
 
                             @Override
-                            public void onFailure(Call<TokenResponseDto> call, Throwable t) {
+                            protected void onError(int code) {
+                                toast("Некорректные данные");
+                            }
+
+                            @Override
+                            protected void onFinish(){
                                 progressBar.setVisibility(View.GONE);
                                 regBtn.setVisibility(View.VISIBLE);
-                                Toast.makeText(getContext(), "Ошибка сети", Toast.LENGTH_SHORT).show();
                             }
                         });
             }

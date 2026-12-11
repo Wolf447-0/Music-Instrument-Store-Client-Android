@@ -64,27 +64,23 @@ public class LogInFragment extends Fragment {
                 progressBar.setVisibility(View.VISIBLE);
                 RetrofitClient.getInstance(getContext()).getAuthApi()
                         .loginUser(new LogInRequestDto(newUserName,newPassword))
-                        .enqueue(new Callback<TokenResponseDto>() {
+                        .enqueue(new ApiCallback<TokenResponseDto>(LogInFragment.this) {
                             @Override
-                            public void onResponse(Call<TokenResponseDto> call, Response<TokenResponseDto> response) {
-                                progressBar.setVisibility(View.GONE);
-                                logBtn.setVisibility(View.VISIBLE);
-
-                                if(response.isSuccessful() && response.body() != null) {
-                                    tokenManager.saveTokens(response.body().getMyAccessToken(), response.body().getMyRefreshToken());
-                                    Navigation.findNavController(view).navigate(R.id.log_in_to_catalog);
-                                }
-                                else {
-                                    Toast.makeText(getContext(), "Неверный логин или пароль", Toast.LENGTH_SHORT).show();
-                                }
+                            protected void onSuccess(TokenResponseDto body) {
+                                tokenManager.saveTokens(body.getMyAccessToken(), body.getMyRefreshToken());
+                                Navigation.findNavController(view).navigate(R.id.log_in_to_catalog);
+                            }
+                            @Override
+                            protected void onError(int code) {
+                                toast("Неверный логин или пароль");
                             }
 
                             @Override
-                            public void onFailure(Call<TokenResponseDto> call, Throwable t) {
+                            protected void onFinish(){
                                 progressBar.setVisibility(View.GONE);
                                 logBtn.setVisibility(View.VISIBLE);
-                                Toast.makeText(getContext(), "Ошибка сети", Toast.LENGTH_SHORT).show();
                             }
+
                         });
             }
         });
