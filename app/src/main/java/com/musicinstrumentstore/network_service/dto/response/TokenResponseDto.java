@@ -5,7 +5,7 @@ import com.google.gson.annotations.SerializedName;
 
 public class TokenResponseDto {
     @SerializedName("accessToken")
-    private String myAccessToken; // В Java переменную можем назвать как угодно
+    private String myAccessToken;
 
     @SerializedName("refreshToken")
     private String myRefreshToken;

@@ -74,7 +74,6 @@ public class LogInFragment extends Fragment {
                             protected void onError(int code) {
                                 toast("Неверный логин или пароль");
                             }
-
                             @Override
                             protected void onFinish(){
                                 progressBar.setVisibility(View.GONE);
