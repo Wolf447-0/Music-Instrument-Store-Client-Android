@@ -94,7 +94,7 @@ public class ProductCardFragment extends Fragment {
                             protected void onSuccess(Void body) {
                                 toast("Товар добавлен в корзину");
                                 Navigation.findNavController(view).popBackStack();
-                                BottomNavigationView bottomNav = requireActivity().findViewById(R.id.bottom_navigation); // подставь свой ID из activity_main.xml
+                                BottomNavigationView bottomNav = requireActivity().findViewById(R.id.bottom_navigation);
                                 bottomNav.setSelectedItemId(R.id.navigation_basket);
                             }
                             @Override

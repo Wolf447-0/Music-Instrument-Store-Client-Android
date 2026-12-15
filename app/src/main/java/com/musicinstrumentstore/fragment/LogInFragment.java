@@ -16,6 +16,7 @@ import android.widget.ProgressBar;
 import android.widget.Toast;
 
 import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
 import com.musicinstrumentstore.R;
 import com.musicinstrumentstore.network_service.RetrofitClient;
 import com.musicinstrumentstore.network_service.TokenManager;
@@ -30,6 +31,7 @@ import retrofit2.Response;
 public class LogInFragment extends Fragment {
 
     private TextInputEditText username, password;
+    private TextInputLayout tilUsername, tilPassword;
     private AppCompatButton logBtn;
     private ProgressBar progressBar;
 
@@ -49,6 +51,8 @@ public class LogInFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
         username = view.findViewById(R.id.etLogin);
         password = view.findViewById(R.id.etPassword);
+        tilUsername = view.findViewById(R.id.tilUsername);
+        tilPassword = view.findViewById(R.id.tilPassword);
 
 
         logBtn = view.findViewById(R.id.btnLog);
@@ -60,6 +64,11 @@ public class LogInFragment extends Fragment {
             public void onClick(View v) {
                 String newUserName = username.getText().toString().trim();
                 String newPassword = password.getText().toString().trim();
+
+                tilUsername.setError(newUserName.isEmpty() ? "Введите имя пользователя" : null);
+                tilPassword.setError(newPassword.isEmpty() ? "Введите пароль" : null);
+                if (newUserName.isEmpty() || newPassword.isEmpty()) return;
+
                 logBtn.setVisibility(View.INVISIBLE);
                 progressBar.setVisibility(View.VISIBLE);
                 RetrofitClient.getInstance(getContext()).getAuthApi()
